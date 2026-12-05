@@ -35,11 +35,11 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1. 
-2.
+1. The architecture consists of the chat page which the user interacts with, server which runs our agent, agent gives the answers by referring to the actual knowledge base.
+2. We already have Rule ID's based on which we will understand if the AI has cited correct rules or not. Our agent checks whether the Rule ID is made-up or not by referring to the code part - found_rule_ids().
 3.
 4. retry thrice and exp backoff.
 5.
-6.
-7.
+6. We have implemented 3 retry mechanism where we use the concept of exp backoff, in handbook search we convert the query in form of embedding and then compares with the embeddings stored in chroma db and then returns the answer, in Rule ID check we compare the with Rule IDs given.
+7. The total cost required is input plus the output cost. The output cost is eight times the input cost. The gemini latency and tokens and langsmith traces and gives cost.
 8.
