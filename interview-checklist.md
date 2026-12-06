@@ -43,6 +43,7 @@ We have implemented guard rails which are run before the AI calls. There are two
 
 3.The MCP server provides the context to the tool and then the tool accesses the asker_id using getattr function. Also the employee can access only their own claims and not of any other employee.
 When Max_ai_call >= 4 we stop so we can perform max 3 AI calls. If the user mentions a user id which is not their own then the guardrail gives alert and call is not made to AI thus saving the tokens.
+decide_claim() in claim_rules.py is a pure Python function that evaluates the rules (FIN-008, FIN-003, FIN-001) and returns a structured decision—such as routing to "manager_review" when the claim is over the employee grade's limit or the grade is missing from rules, rather than "approved".
 
 4. retry thrice and exp backoff.
 
@@ -51,6 +52,8 @@ When Max_ai_call >= 4 we stop so we can perform max 3 AI calls. If the user ment
 6. We have implemented 3 retry mechanism where we use the concept of exp backoff, in handbook search we convert the query in form of embedding and then compares with the embeddings stored in chroma db and then returns the answer, in Rule ID check we compare the with Rule IDs given.
 The agent - we use a langGraph: a model step, a tool step, and an edge that checks the limits. The path is fixed and testable.It can't loop forever.
 The guard - It checks for a pattern match on staff IDs, before any AI call. No wording can reach the model with someone else's ID. Thus an employee cannot access claims of other employess due to this guard rail.
+A decision table is present in file outside decide_claim(), the code claim_decision.py reads from that file and passes the loaded rules into decide_claim(). A limit changes without a code change.
+The duplicate check - A set of (vendor, date) pairs from the employee's earlier claims. Each duplicate check is one lookup. When checking the current claim, do one set lookup (key in seen_claims) rather than scanning through every past claim in a loop each time—so even if an employee has 10 or 10,000 earlier claims, checking the current claim stays a single lookup. (And if a claim is both a duplicate and past the 30-day FIN-003 window, refuse it under FIN-008.)
 
 7. The total cost required is input plus the output cost. The output cost is eight times the input cost. The gemini latency and tokens and langsmith traces and gives cost.
 
