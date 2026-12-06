@@ -36,10 +36,20 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1. The architecture consists of the chat page which the user interacts with, server which runs our agent, agent gives the answers by referring to the actual knowledge base.
+Whenever the user puts a message in the chat the app creates an auth token and attaches it while calling the mcp server and then mcp passes the asker_id to the tool. The tool reads the asker_id and filters the csv.
+
 2. We already have Rule ID's based on which we will understand if the AI has cited correct rules or not. Our agent checks whether the Rule ID is made-up or not by referring to the code part - found_rule_ids().
-3.
+
+3.The MCP server provides the context to the tool and then the tool accesses the asker_id using getattr function. Also the employee can access only their own claims and not of any other employee.
+
 4. retry thrice and exp backoff.
-5.
+
+5.The tool returns the required row from csv and that output is sent to the model. The asker's id is never included in the prompt it is always hidden and shared by the app to the mcp server directly. This avoids prompt injection. 
+
 6. We have implemented 3 retry mechanism where we use the concept of exp backoff, in handbook search we convert the query in form of embedding and then compares with the embeddings stored in chroma db and then returns the answer, in Rule ID check we compare the with Rule IDs given.
+
 7. The total cost required is input plus the output cost. The output cost is eight times the input cost. The gemini latency and tokens and langsmith traces and gives cost.
-8.
+
+8. In Module-1 : - We called gemini api for 3 times before failing. We provided the question asked by the user to the gemini along with a prompt and it returns an answer.
+Module-2 : - We chunked the handbook and stored it in chromadb in form of embeddings and we retrieve the chunks based on the query's embeddings using cosine similarity. We try to find the closest value as answer to the given query. This answer is then provided to gemini along with a prompt which returns a proper answer.
+Module-3a : - We built a tool called get_my_expense_claims which returns a particular user's claims by searching into the csv. The MCP(Model Context Protocol) server provides context to the tool from which it extracts the asker's id. The AI uses the MCP to call tools. Also asker's id is not included in the message to avoid prompt injection.
