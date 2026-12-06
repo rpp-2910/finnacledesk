@@ -37,16 +37,20 @@ For each question, write two or three sentences in your own words, with one real
 
 1. The architecture consists of the chat page which the user interacts with, server which runs our agent, agent gives the answers by referring to the actual knowledge base.
 Whenever the user puts a message in the chat the app creates an auth token and attaches it while calling the mcp server and then mcp passes the asker_id to the tool. The tool reads the asker_id and filters the csv.
+We have implemented guard rails which are run before the AI calls. There are two guardrail rules - an employee cannot access claims of another employee and also after 4th AI call the model terminates.
 
 2. We already have Rule ID's based on which we will understand if the AI has cited correct rules or not. Our agent checks whether the Rule ID is made-up or not by referring to the code part - found_rule_ids().
 
 3.The MCP server provides the context to the tool and then the tool accesses the asker_id using getattr function. Also the employee can access only their own claims and not of any other employee.
+When Max_ai_call >= 4 we stop so we can perform max 3 AI calls. If the user mentions a user id which is not their own then the guardrail gives alert and call is not made to AI thus saving the tokens.
 
 4. retry thrice and exp backoff.
 
 5.The tool returns the required row from csv and that output is sent to the model. The asker's id is never included in the prompt it is always hidden and shared by the app to the mcp server directly. This avoids prompt injection. 
 
 6. We have implemented 3 retry mechanism where we use the concept of exp backoff, in handbook search we convert the query in form of embedding and then compares with the embeddings stored in chroma db and then returns the answer, in Rule ID check we compare the with Rule IDs given.
+The agent - we use a langGraph: a model step, a tool step, and an edge that checks the limits. The path is fixed and testable.It can't loop forever.
+The guard - It checks for a pattern match on staff IDs, before any AI call. No wording can reach the model with someone else's ID. Thus an employee cannot access claims of other employess due to this guard rail.
 
 7. The total cost required is input plus the output cost. The output cost is eight times the input cost. The gemini latency and tokens and langsmith traces and gives cost.
 
