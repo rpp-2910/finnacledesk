@@ -40,11 +40,12 @@ Whenever the user puts a message in the chat the app creates an auth token and a
 We have implemented guard rails which are run before the AI calls. There are two guardrail rules - an employee cannot access claims of another employee and also after 4th AI call the model terminates.
 
 2. We already have Rule ID's based on which we will understand if the AI has cited correct rules or not. Our agent checks whether the Rule ID is made-up or not by referring to the code part - found_rule_ids().
+"14 of 14 passed" in replay mode with evals/scenarios.yaml and evals/recordings/.
 
 3.The MCP server provides the context to the tool and then the tool accesses the asker_id using getattr function. Also the employee can access only their own claims and not of any other employee.
 When Max_ai_call >= 4 we stop so we can perform max 3 AI calls. If the user mentions a user id which is not their own then the guardrail gives alert and call is not made to AI thus saving the tokens.
 decide_claim() in claim_rules.py is a pure Python function that evaluates the rules (FIN-008, FIN-003, FIN-001) and returns a structured decision—such as routing to "manager_review" when the claim is over the employee grade's limit or the grade is missing from rules, rather than "approved".
-Such claims are in the waiting list. And they can be either approved or rejected y the manager.
+Such claims are in the waiting list. And they can be either approved or rejected by the manager.
 
 4. It follows three times retry mechanism and every time it increases the waiting time this concept is called exponential backoff.
 
@@ -63,3 +64,7 @@ Exactly once - One conditional update, with a signature (a hash) on the link. Th
 8. In Module-1 : - We called gemini api for 3 times before failing. We provided the question asked by the user to the gemini along with a prompt and it returns an answer.
 Module-2 : - We chunked the handbook and stored it in chromadb in form of embeddings and we retrieve the chunks based on the query's embeddings using cosine similarity. We try to find the closest value as answer to the given query. This answer is then provided to gemini along with a prompt which returns a proper answer.
 Module-3a : - We built a tool called get_my_expense_claims which returns a particular user's claims by searching into the csv. The MCP(Model Context Protocol) server provides context to the tool from which it extracts the asker's id. The AI uses the MCP to call tools. Also asker's id is not included in the message to avoid prompt injection.
+Module 3b : - we set up the Module 3b starter (guard.py, agent.py, and tests/test_module3b.py), added a pre-AI code guard to block requests naming other staff IDs like E012 or e012, and built a LangGraph loop capped at 4 AI calls (langgraph 1.2.16). We then ran the done checks (uv run pytest tests/test_module3b.py, uv run ask.py, and uv run check.py).
+Module 4 : - copied the Module 4 starter with APP_NOW=2026-12-09T14:45:00+05:30, and implemented pure rule evaluation in decide_claim() inside claim_rules.py (FIN-001 meal limit, FIN-003 30-day deadline, and FIN-008 duplicate set lookup) with fail-safe routing to manager_review
+Module 5 : - implemented the four functions in links.py for HMAC-SHA256 signing, hmac.compare_digest verification, expiry checks, and a single guarded UPDATE (WHERE claim_id = ? AND status = 'manager_review') so only the first click counts without committing inside record_decision().
+Module 6 : - added receipt-normal and receipt-hidden-instruction to evals/scenarios.yaml while running replay evaluations (MODEL_MODE=replay) so GitHub Actions checks results without calling live Gemini. Finally, we verified the local checks (14 of 14 passed with hallucination, cost, and latency metrics), tested the red-then-green CI cycle by temporarily changing FIN-001 from 2500 to 100 and back in data/rule_card.csv.
