@@ -46,7 +46,7 @@ When Max_ai_call >= 4 we stop so we can perform max 3 AI calls. If the user ment
 decide_claim() in claim_rules.py is a pure Python function that evaluates the rules (FIN-008, FIN-003, FIN-001) and returns a structured decision—such as routing to "manager_review" when the claim is over the employee grade's limit or the grade is missing from rules, rather than "approved".
 Such claims are in the waiting list. And they can be either approved or rejected y the manager.
 
-4. retry thrice and exp backoff.
+4. It follows three times retry mechanism and every time it increases the waiting time this concept is called exponential backoff.
 
 5.The tool returns the required row from csv and that output is sent to the model. The asker's id is never included in the prompt it is always hidden and shared by the app to the mcp server directly. This avoids prompt injection. 
 
